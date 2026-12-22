@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApexBoards '27 — CBSE Class 12 Board Test Studio & AI Grader</title>
+  <meta name="description" content="CBSE Class 12 (2026-27) board exam prep studio with all 6 subjects, 72 chapters, 216 pre-made 40-mark tests, Gemini AI test generator, multi-page answer sheet checking (Lenient/Standard/Tough), and leaderboards." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <!-- Optional PDF.js for rendering multi-page PDF answer sheets as thumbnails; falls back cleanly to native Gemini PDF upload if offline -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+    });
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="APP.toggleSidebar(false)"></div>
+
+    <!-- Left Navigation Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">A'27</div>
+        <div class="brand-text">
+          <strong>ApexBoards '27</strong>
+          <span>CBSE Class 12 · 2026-27</span>
+        </div>
+      </div>
+
+      <nav id="sidebarNav" class="sidebar-nav">
+        <!-- Populated by UI -->
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="profilePillBtn" class="profile-pill" onclick="APP.openProfileModal()">
+          <div id="sidebarAvatar" class="profile-avatar">🎓</div>
+          <div class="profile-meta">
+            <strong id="sidebarProfileName">Student</strong>
+            <span id="sidebarProfileXP">0 XP · 0 tests</span>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+        </button>
+
+        <button id="aiStatusBtn" class="ai-status-btn missing" onclick="APP.openSettingsModal()">
+          <span class="status-dot"></span>
+          <span id="aiStatusText">Add Gemini API Key</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu-btn" onclick="APP.toggleSidebar(true)" aria-label="Open menu">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+
+        <div id="breadcrumb" class="breadcrumb">
+          <span class="crumb-current">Dashboard</span>
+        </div>
+
+        <div class="topbar-spacer"></div>
+
+        <div class="topbar-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="globalSearchInput" type="text" placeholder="Search chapters or tests..." autocomplete="off" />
+          <div id="globalSearchDropdown" class="search-dropdown"></div>
+        </div>
+
+        <button class="icon-btn" onclick="APP.toggleTheme()" title="Toggle Light / Dark theme" aria-label="Toggle theme">
+          <span id="themeIcon">🌙</span>
+        </button>
+
+        <button class="icon-btn" onclick="APP.openSettingsModal()" title="Gemini API Key & Settings" aria-label="Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        </button>
+      </header>
+
+      <main id="appContent" class="content">
+        <div class="empty-state"><div class="spinner"></div><p class="mt-3">Loading CBSE 2026-27 Question Bank...</p></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Settings / Gemini API Key Modal -->
+  <div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this) APP.closeModal('settingsModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>🔑 Gemini AI Settings & API Key</h3>
+        <button class="mini-btn" onclick="APP.closeModal('settingsModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="callout callout-info mb-4">
+          <strong>Privacy First:</strong> Your Gemini API key is stored only in your browser's localStorage and sent directly to Google's official Gemini API. Get a free key from
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio →</a>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="geminiKeyInput">Gemini API Key</label>
+          <div style="display:flex; gap:8px;">
+            <input id="geminiKeyInput" type="password" class="form-control" style="flex:1;" placeholder="AIzaSy..." autocomplete="off" />
+            <button type="button" class="btn btn-sm" onclick="APP.toggleKeyVisibility()">Show</button>
+          </div>
+          <span class="form-hint">Powers AI 40-mark test generation & multi-page handwritten answer sheet grading.</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="geminiModelSelect">AI Model</label>
+          <select id="geminiModelSelect" class="form-control">
+            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Recommended — Fast & Free-Tier Friendly)</option>
+            <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Balanced — Best for Vision Grading)</option>
+            <option value="gemini-4-neon">Gemini 4 Neon (High Accuracy — Tough Grading)</option>
+            <option value="__custom__">Custom Model ID...</option>
+          </select>
+        </div>
+
+        <div id="customModelWrap" class="form-group" style="display:none;">
+          <label class="form-label" for="geminiCustomModel">Custom Model ID</label>
+          <input id="geminiCustomModel" type="text" class="form-control" placeholder="e.g., gemini-4-carbon" />
+        </div>
+
+        <div id="apiTestStatus" class="callout mb-3" style="display:none;"></div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px solid var(--border);">
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-sm" onclick="APP.testGeminiKey()">⚡ Test Connection</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="APP.clearGeminiKey()">Remove Key</button>
+          </div>
+          <button type="button" class="btn btn-sm" onclick="APP.exportData()">⬇ Backup JSON</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="APP.closeModal('settingsModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="APP.saveSettings()">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Switcher / Manager Modal -->
+  <div id="profileModal" class="modal-backdrop" onclick="if(event.target===this) APP.closeModal('profileModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>👤 Student Profiles & Leaderboard Sync</h3>
+        <button class="mini-btn" onclick="APP.closeModal('profileModal')">✕</button>
+      </div>
+      <div id="profileModalBody" class="modal-body">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Zoom Lightbox -->
+  <div id="zoomModal" class="modal-backdrop" onclick="APP.closeModal('zoomModal')">
+    <div style="max-width:94vw; max-height:92vh; position:relative;" onclick="event.stopPropagation()">
+      <button class="btn btn-sm" style="position:absolute; top:10px; right:10px; z-index:2; background:#0F172A; color:#fff; border:none;" onclick="APP.closeModal('zoomModal')">Close ✕</button>
+      <img id="zoomImg" src="" alt="Answer sheet page zoom" style="max-width:94vw; max-height:90vh; border-radius:12px; display:block; box-shadow:var(--shadow-lg); background:#fff;" />
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Core Scripts (classic script tags work over BOTH http:// AND direct file:// double-click!) -->
+  <script src="js/schema.js"></script>
+  <script src="js/syllabus_analysis.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/gemini.js"></script>
+  <script src="js/uploader.js"></script>
+
+  <!-- 2026-27 CBSE Class 12 Question Bank (All 6 Subjects, 72 Chapters, 216 Pre-defined 40-Mark Tests) -->
+  <script src="data/maths.js"></script>
+  <script src="data/physics.js"></script>
+  <script src="data/chemistry.js"></script>
+  <script src="data/english_flamingo.js"></script>
+  <script src="data/english_vistas.js"></script>
+  <script src="data/physical_edu.js"></script>
+  <script src="data/ip.js"></script>
+
+  <!-- UI & App Controller -->
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
